@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 function App() {
+    const [activeTab, setActiveTab] = useState('auto'); // 'auto' or 'direct'
     const [formData, setFormData] = useState({
         fullName: '',
         fatherName: '',
@@ -8,7 +9,8 @@ function App() {
         dob: '',
         sect: '',
         registrationNumber: '',
-        filePath: ''
+        filePath: '',
+        pageNumber: ''
     });
 
     const handleChange = (e) => {
@@ -26,15 +28,20 @@ function App() {
         // Core file param
         if (formData.filePath) params.append('file', formData.filePath);
 
-        // Adding the fields as parameters exactly as requested (without underscores)
-        if (formData.fullName) params.append('الاسم والشهرة', formData.fullName);
-        if (formData.fatherName) params.append('إسم الاب', formData.fatherName);
-        if (formData.motherName) params.append('إسم الام وشهرتها', formData.motherName);
-        if (formData.dob) params.append('تاريخ الولادة', formData.dob);
-        if (formData.sect) params.append('المذهب', formData.sect);
-        if (formData.registrationNumber) params.append('رقم القيد', formData.registrationNumber);
+        if (activeTab === 'auto') {
+            // Adding the fields as parameters for Auto Find
+            if (formData.fullName) params.append('الاسم والشهرة', formData.fullName);
+            if (formData.fatherName) params.append('إسم الاب', formData.fatherName);
+            if (formData.motherName) params.append('إسم الام وشهرتها', formData.motherName);
+            if (formData.dob) params.append('تاريخ الولادة', formData.dob);
+            if (formData.sect) params.append('المذهب', formData.sect);
+            if (formData.registrationNumber) params.append('رقم القيد', formData.registrationNumber);
+        } else {
+            // Direct Page Print params
+            if (formData.pageNumber) params.append('pages', formData.pageNumber);
+        }
 
-        // The URLSearchParams will automatically handle the encoding (like %20 for spaces)
+        // The URLSearchParams will automatically handle the encoding
         return `${baseUrl}?${params.toString()}`;
     };
 
@@ -49,74 +56,22 @@ function App() {
         <div className="glass-card">
             <h1 className="title">نظام الطباعة الذكي</h1>
 
+            <div className="tabs-nav">
+                <div
+                    className={`tab-item ${activeTab === 'auto' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('auto')}
+                >
+                    البحث التلقائي
+                </div>
+                <div
+                    className={`tab-item ${activeTab === 'direct' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('direct')}
+                >
+                    تحديد الصفحة
+                </div>
+            </div>
+
             <form onSubmit={handlePrint}>
-                <div className="input-group">
-                    <label>الاسم والشهرة</label>
-                    <input
-                        type="text"
-                        name="fullName"
-                        placeholder="الاسم والشهرة"
-                        value={formData.fullName}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
-
-                <div className="input-group">
-                    <label>إسم الاب</label>
-                    <input
-                        type="text"
-                        name="fatherName"
-                        placeholder="إسم الاب"
-                        value={formData.fatherName}
-                        onChange={handleChange}
-                    />
-                </div>
-
-                <div className="input-group">
-                    <label>إسم الام وشهرتها</label>
-                    <input
-                        type="text"
-                        name="motherName"
-                        placeholder="إسم الام وشهرتها"
-                        value={formData.motherName}
-                        onChange={handleChange}
-                    />
-                </div>
-
-                <div className="input-group">
-                    <label>تاريخ الولادة</label>
-                    <input
-                        type="text"
-                        name="dob"
-                        placeholder="تاريخ الولادة"
-                        value={formData.dob}
-                        onChange={handleChange}
-                    />
-                </div>
-
-                <div className="input-group">
-                    <label>المذهب</label>
-                    <input
-                        type="text"
-                        name="sect"
-                        placeholder="المذهب"
-                        value={formData.sect}
-                        onChange={handleChange}
-                    />
-                </div>
-
-                <div className="input-group">
-                    <label>رقم القيد</label>
-                    <input
-                        type="text"
-                        name="registrationNumber"
-                        placeholder="رقم القيد"
-                        value={formData.registrationNumber}
-                        onChange={handleChange}
-                    />
-                </div>
-
                 <div className="input-group">
                     <label>مسار الملف (File Path)</label>
                     <input
@@ -128,6 +83,89 @@ function App() {
                         required
                     />
                 </div>
+
+                {activeTab === 'auto' ? (
+                    <>
+                        <div className="input-group">
+                            <label>الاسم والشهرة</label>
+                            <input
+                                type="text"
+                                name="fullName"
+                                placeholder="الاسم والشهرة"
+                                value={formData.fullName}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>إسم الاب</label>
+                            <input
+                                type="text"
+                                name="fatherName"
+                                placeholder="إسم الاب"
+                                value={formData.fatherName}
+                                onChange={handleChange}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>إسم الام وشهرتها</label>
+                            <input
+                                type="text"
+                                name="motherName"
+                                placeholder="إسم الام وشهرتها"
+                                value={formData.motherName}
+                                onChange={handleChange}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>تاريخ الولادة</label>
+                            <input
+                                type="text"
+                                name="dob"
+                                placeholder="تاريخ الولادة"
+                                value={formData.dob}
+                                onChange={handleChange}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>المذهب</label>
+                            <input
+                                type="text"
+                                name="sect"
+                                placeholder="المذهب"
+                                value={formData.sect}
+                                onChange={handleChange}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>رقم القيد</label>
+                            <input
+                                type="text"
+                                name="registrationNumber"
+                                placeholder="رقم القيد"
+                                value={formData.registrationNumber}
+                                onChange={handleChange}
+                            />
+                        </div>
+                    </>
+                ) : (
+                    <div className="input-group">
+                        <label>رقم الصفحة</label>
+                        <input
+                            type="number"
+                            name="pageNumber"
+                            placeholder="مثلاً: 1"
+                            value={formData.pageNumber}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+                )}
 
                 <button type="submit" className="print-btn">
                     <span>طباعة المستند</span>
@@ -148,5 +186,6 @@ function App() {
         </div>
     );
 }
+
 
 export default App;
